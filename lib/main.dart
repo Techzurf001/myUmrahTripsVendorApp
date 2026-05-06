@@ -1,0 +1,36 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:vendorapp/provider/auth_provider.dart';
+import 'package:vendorapp/provider/enquiry_provider.dart';
+import 'package:vendorapp/screens/authscreen.dart';
+
+void main() {
+  runApp(const MyApp());
+}
+
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider(
+          create: (_) => EnquiryProvider(),
+        ),
+        ChangeNotifierProvider(
+          create: (_) => AuthProvider(),
+        ),
+      ],
+      child: MaterialApp(
+        debugShowCheckedModeBanner: false,
+        title: 'Vendor Admin',
+        theme: ThemeData(
+          scaffoldBackgroundColor: const Color(0xfff5f5f5),
+          fontFamily: 'Poppins',
+        ),
+        home: const Authscreen(),
+      ),
+    );
+  }
+}

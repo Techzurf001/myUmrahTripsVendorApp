@@ -1,0 +1,73 @@
+[
+  {
+    "id": 1,
+    "customer_name": "Mohammed Rayan T A",
+    "package_name": "Umrah testing package - Makkah",
+    "price": "$150,000",
+    "created_date": "20/04/2026",
+    "status": "Pending",
+
+    "package_details": {
+      "title": "Umrah testing package",
+      "destination": "Makkah",
+      "duration": "14 Days",
+      "price": "$150000"
+    },
+
+    "customer_details": {
+      "name": "Mohammed Rayan T A",
+      "email": "janilarayan@gmail.com",
+      "phone": "6374627099"
+    },
+
+    "message": "I'm interested in booking Umrah testing package. Please share more details."
+  },
+
+  {
+    "id": 2,
+    "customer_name": "Fatima Al-Sayed",
+    "package_name": "Ramadan Special - Medina & Makkah",
+    "price": "$210,000",
+    "created_date": "18/04/2026",
+    "status": "Confirmed",
+
+    "package_details": {
+      "title": "Ramadan Special",
+      "destination": "Medina & Makkah",
+      "duration": "10 Days",
+      "price": "$210000"
+    },
+
+    "customer_details": {
+      "name": "Fatima Al-Sayed",
+      "email": "fatima@example.com",
+      "phone": "9876543210"
+    },
+
+    "message": "Need more details regarding Ramadan package."
+  },
+
+  {
+    "id": 3,
+    "customer_name": "Zubair Ahmed",
+    "package_name": "Economy Saver Package",
+    "price": "$95,000",
+    "created_date": "15/04/2026",
+    "status": "Completed",
+
+    "package_details": {
+      "title": "Economy Saver Package",
+      "destination": "Makkah",
+      "duration": "7 Days",
+      "price": "$95000"
+    },
+
+    "customer_details": {
+      "name": "Zubair Ahmed",
+      "email": "zubair@example.com",
+      "phone": "9123456780"
+    },
+
+    "message": "Please confirm my booking status."
+  }
+]
