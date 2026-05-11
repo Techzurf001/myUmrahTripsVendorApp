@@ -22,6 +22,25 @@ class _AuthscreenState extends State<Authscreen> {
   bool obscurePassword = true;
 
   @override
+  void initState() {
+    super.initState();
+
+    /// Auto redirect if already logged in
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      // final provider = Provider.of<AuthProvider>(context, listen: false);
+
+      // if (provider.isAuthenticated) {
+      //   Navigator.pushReplacement(
+      //     context,
+      //     MaterialPageRoute(
+      //       builder: (_) => const EnquiriesAdminScreen(),
+      //     ),
+      //   );
+      // }
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
     final colors = ThemeHelper.getColors(context);
 
@@ -67,29 +86,26 @@ class _AuthscreenState extends State<Authscreen> {
 
                         Text(
                           "Sign in to continue",
-                          style: GoogleFonts.inter(
-                            color: colors.textSecondary,
-                          ),
+                          style: GoogleFonts.inter(color: colors.textSecondary),
                         ),
 
                         const SizedBox(height: 40),
 
-                        // Email Field
+                        /// EMAIL FIELD
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 5,
+                          ),
                           decoration: BoxDecoration(
                             color: colors.cardBackground,
                             borderRadius: BorderRadius.circular(18),
-                            border: Border.all(
-                              color: colors.border,
-                            ),
+                            border: Border.all(color: colors.border),
                           ),
                           child: TextFormField(
                             controller: _emailController,
                             cursorColor: colors.primary,
-                            style: TextStyle(
-                              color: colors.textPrimary,
-                            ),
+                            style: TextStyle(color: colors.textPrimary),
                             validator: (v) {
                               if (v == null || v.isEmpty) {
                                 return "Email required";
@@ -99,9 +115,7 @@ class _AuthscreenState extends State<Authscreen> {
                             decoration: InputDecoration(
                               border: InputBorder.none,
                               hintText: "Email",
-                              hintStyle: TextStyle(
-                                color: colors.textSecondary,
-                              ),
+                              hintStyle: TextStyle(color: colors.textSecondary),
                               prefixIcon: Icon(
                                 Icons.email_outlined,
                                 color: colors.textSecondary,
@@ -112,23 +126,22 @@ class _AuthscreenState extends State<Authscreen> {
 
                         const SizedBox(height: 16),
 
-                        // Password Field
+                        /// PASSWORD FIELD
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 16,vertical: 5),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 5,
+                          ),
                           decoration: BoxDecoration(
                             color: colors.cardBackground,
                             borderRadius: BorderRadius.circular(18),
-                            border: Border.all(
-                              color: colors.border,
-                            ),
+                            border: Border.all(color: colors.border),
                           ),
                           child: TextFormField(
                             controller: _passwordController,
                             cursorColor: colors.primary,
                             obscureText: obscurePassword,
-                            style: TextStyle(
-                              color: colors.textPrimary,
-                            ),
+                            style: TextStyle(color: colors.textPrimary),
                             validator: (v) {
                               if (v == null || v.length < 6) {
                                 return "Minimum 6 characters";
@@ -138,9 +151,7 @@ class _AuthscreenState extends State<Authscreen> {
                             decoration: InputDecoration(
                               border: InputBorder.none,
                               hintText: "Password",
-                              hintStyle: TextStyle(
-                                color: colors.textSecondary,
-                              ),
+                              hintStyle: TextStyle(color: colors.textSecondary),
                               prefixIcon: Icon(
                                 Icons.lock_outline,
                                 color: colors.textSecondary,
@@ -164,6 +175,7 @@ class _AuthscreenState extends State<Authscreen> {
 
                         const SizedBox(height: 28),
 
+                        /// LOGIN BUTTON
                         SizedBox(
                           width: double.infinity,
                           height: 56,
@@ -171,32 +183,10 @@ class _AuthscreenState extends State<Authscreen> {
                             onPressed: provider.isLoading
                                 ? null
                                 : () async {
-                                    if (_formKey.currentState!.validate()) {
-                                      await provider.login(
-                                        email: _emailController.text.trim(),
-                                        password: _passwordController.text
-                                            .trim(),
-                                      );
+                                    if (!_formKey.currentState!.validate())
+                                      return;
 
-                                      if (provider.isAuthenticated) {
-                                        ScaffoldMessenger.of(
-                                          context,
-                                        ).showSnackBar(
-                                          const SnackBar(
-                                            content: Text("Login Successful"),
-                                            backgroundColor: Colors.green,
-                                          ),
-                                        );
-
-                                        Navigator.pushReplacement(
-                                          context,
-                                          MaterialPageRoute(
-                                            builder: (_) =>
-                                                const EnquiriesAdminScreen(),
-                                          ),
-                                        );
-                                      }
-                                    }
+                                    await _handleLogin(provider);
                                   },
                             style: ElevatedButton.styleFrom(
                               backgroundColor: colors.primary,
@@ -206,7 +196,7 @@ class _AuthscreenState extends State<Authscreen> {
                             ),
                             child: provider.isLoading
                                 ? LoadingAnimationWidget.inkDrop(
-                                    color: colors.primary,
+                                    color: Colors.white,
                                     size: 26,
                                   )
                                 : Text(
@@ -226,6 +216,47 @@ class _AuthscreenState extends State<Authscreen> {
             },
           ),
         ),
+      ),
+    );
+  }
+
+  /// LOGIN HANDLER (CLEAN FLOW)
+  Future<void> _handleLogin(AuthProvider provider) async {
+    FocusScope.of(context).unfocus();
+
+    final email = _emailController.text.trim();
+    final password = _passwordController.text.trim();
+
+    if (email.isEmpty || password.isEmpty) {
+      _showSnack("Please fill all fields", isError: true);
+      return;
+    }
+
+    try {
+      await provider.signIn(email: email, password: password);
+
+      if (!mounted) return;
+
+      if (provider.isAuthenticated) {
+        _showSnack("Login successful", isError: false);
+
+        /// 🔥 JUST POP (AuthGate will handle redirect)
+        // Navigator.pop(context);
+      } else {
+        _showSnack(provider.error ?? "Login failed", isError: true);
+      }
+    } catch (e) {
+      if (!mounted) return;
+      _showSnack(provider.error ?? "Login failed", isError: true);
+    }
+  }
+
+  /// SNACKBAR HELPER
+  void _showSnack(String message, {bool isError = false}) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        backgroundColor: isError ? Colors.red : Colors.green,
       ),
     );
   }

@@ -168,7 +168,7 @@ class EnquiryDetailsModal extends StatelessWidget {
                       buildDetailItem(
                         context,
                         "Price",
-                        enquiry.packageDetails.price,
+                        "₹${enquiry.packageDetails.price}",
                       ),
                     ],
                   ),

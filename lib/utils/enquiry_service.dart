@@ -1,27 +1,35 @@
-import 'dart:convert';
-
-import 'package:flutter/services.dart';
 import 'package:vendorapp/model/enquiry_model.dart';
+import 'package:vendorapp/utils/network_service.dart';
+import 'package:vendorapp/utils/network_string.dart';
 
 class EnquiryService {
 
-  Future<List<EnquiryModel>> fetchEnquiries() async {
+  Future<List<EnquiryModel>> fetchEnquiries({
+    int limit = 50,
+    int skip = 0,
+    String? status,
+  }) async {
 
-    /// Load JSON from assets
-    final String response =
-        await rootBundle.loadString(
-      'assets/data/enquiry.json',
+    /// 🔥 Build query params (same as backend supports)
+    String url = "${NetworkString.enquiries}?limit=$limit&skip=$skip";
+
+    if (status != null && status.isNotEmpty && status != "All") {
+      url += "&status=${status.toLowerCase()}";
+    }
+
+    /// 🔥 API CALL (same as login)
+    final response = await ApiService.request(
+      url,
+      method: "GET",
     );
 
-    /// Decode JSON
-    final List<dynamic> decodedData =
-        jsonDecode(response);
+    /// 🔥 Backend response structure
+    /// { success: true, data: [], pagination: {} }
 
-    /// Convert to model list
-    return decodedData
-        .map(
-          (json) => EnquiryModel.fromJson(json),
-        )
+    final List list = response["data"] ?? [];
+
+    return list
+        .map((e) => EnquiryModel.fromJson(e))
         .toList();
   }
 }

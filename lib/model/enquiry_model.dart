@@ -1,119 +1,52 @@
+import 'package:vendorapp/model/customerdetails_model.dart';
+import 'package:vendorapp/model/packagedetails_model.dart';
+
 class EnquiryModel {
-  final int id;
-  final String customerName;
-  final String packageName;
-  final String price;
-  final String createdDate;
+  final String id;
   final String status;
+  final String message;
+  final DateTime createdAt;
 
   final PackageDetails packageDetails;
   final CustomerDetails customerDetails;
-  final String message;
 
   EnquiryModel({
     required this.id,
-    required this.customerName,
-    required this.packageName,
-    required this.price,
-    required this.createdDate,
     required this.status,
+    required this.message,
+    required this.createdAt,
     required this.packageDetails,
     required this.customerDetails,
-    required this.message,
   });
 
   factory EnquiryModel.fromJson(Map<String, dynamic> json) {
     return EnquiryModel(
-      id: json["id"] ?? 0,
-      customerName: json["customer_name"] ?? "",
-      packageName: json["package_name"] ?? "",
-      price: json["price"] ?? "",
-      createdDate: json["created_date"] ?? "",
+      id: json["_id"] ?? "",
+
       status: json["status"] ?? "",
 
+      message: json["message"] ?? "",
+
+      createdAt: DateTime.tryParse(json["createdAt"] ?? "") ??
+          DateTime.now(),
+
       packageDetails: PackageDetails.fromJson(
-        json["package_details"] ?? {},
+        json["packageDetails"] ?? {},
       ),
 
       customerDetails: CustomerDetails.fromJson(
-        json["customer_details"] ?? {},
+        json["userDetails"] ?? {},
       ),
-
-      message: json["message"] ?? "",
     );
   }
 
-  Map<String, dynamic> toJson() {
-    return {
-      "id": id,
-      "customer_name": customerName,
-      "package_name": packageName,
-      "price": price,
-      "created_date": createdDate,
-      "status": status,
-      "package_details": packageDetails.toJson(),
-      "customer_details": customerDetails.toJson(),
-      "message": message,
-    };
-  }
-}
+  /// 🔥 UI HELPERS (NO UI CHANGE NEEDED)
+  String get customerName => customerDetails.name;
 
-class PackageDetails {
-  final String title;
-  final String destination;
-  final String duration;
-  final String price;
+  String get packageName => packageDetails.title;
 
-  PackageDetails({
-    required this.title,
-    required this.destination,
-    required this.duration,
-    required this.price,
-  });
+  String get price => "₹${packageDetails.price}";
 
-  factory PackageDetails.fromJson(Map<String, dynamic> json) {
-    return PackageDetails(
-      title: json["title"] ?? "",
-      destination: json["destination"] ?? "",
-      duration: json["duration"] ?? "",
-      price: json["price"] ?? "",
-    );
-  }
-
-  Map<String, dynamic> toJson() {
-    return {
-      "title": title,
-      "destination": destination,
-      "duration": duration,
-      "price": price,
-    };
-  }
-}
-
-class CustomerDetails {
-  final String name;
-  final String email;
-  final String phone;
-
-  CustomerDetails({
-    required this.name,
-    required this.email,
-    required this.phone,
-  });
-
-  factory CustomerDetails.fromJson(Map<String, dynamic> json) {
-    return CustomerDetails(
-      name: json["name"] ?? "",
-      email: json["email"] ?? "",
-      phone: json["phone"] ?? "",
-    );
-  }
-
-  Map<String, dynamic> toJson() {
-    return {
-      "name": name,
-      "email": email,
-      "phone": phone,
-    };
-  }
+  String get createdDate =>
+      "${createdAt.day}/${createdAt.month}/${createdAt.year}";
 }

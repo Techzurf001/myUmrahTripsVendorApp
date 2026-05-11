@@ -3,13 +3,13 @@ class NetworkString {
   static const bool _useRealDevice = true;
 
   // Your computer's local network IP (found via ipconfig on Windows)
-  // static const String _localIp = "192.168.1.12";
+  static const String _localIp = "192.168.1.12";
 
   static const String baseUrl =
       bool.fromEnvironment("dart.vm.product")
           ? "https://api.myumrahtrips.com"   // Production
           : _useRealDevice
-              ? "https://api.myumrahtrips.com"   //"http://$_localIp:8080"    // Real device development
+              ? "http://$_localIp:8080"    // Real device development
               : "http://10.0.2.2:8080";   // Emulator development
 
   static String endpoint(String path) => "$baseUrl/api/$path";
@@ -18,6 +18,9 @@ class NetworkString {
   static String get authLogin => endpoint("users/login");
   static String get authRefresh => endpoint("users/refresh");
   static String get authLogout => endpoint("users/logout");
+
+  // Enquiry
+  static String get enquiries => endpoint("enquiries");
 
   // VISIT
   static String get vistHistory => endpoint("salesman/visits/history");

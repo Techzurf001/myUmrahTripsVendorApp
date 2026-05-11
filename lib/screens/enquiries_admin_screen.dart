@@ -94,40 +94,48 @@ class _EnquiriesAdminScreenState extends State<EnquiriesAdminScreen> {
                     child: SingleChildScrollView(
                       scrollDirection: Axis.horizontal,
                       child: Row(
-                        children: const [
+                        children: [
                           SummaryCard(
                             title: "All",
-                            count: "7",
+                            count: provider.total.toString(),
                             color: Colors.black,
                           ),
 
                           SummaryCard(
                             title: "Pending",
-                            count: "2",
+                            count: provider.countByStatus("pending").toString(),
                             color: Colors.orange,
                           ),
 
                           SummaryCard(
                             title: "Confirmed",
-                            count: "2",
+                            count: provider
+                                .countByStatus("confirmed")
+                                .toString(),
                             color: Colors.green,
                           ),
 
                           SummaryCard(
                             title: "Contacted",
-                            count: "2",
+                            count: provider
+                                .countByStatus("contacted")
+                                .toString(),
                             color: Colors.blue,
                           ),
 
                           SummaryCard(
                             title: "Cancelled",
-                            count: "0",
+                            count: provider
+                                .countByStatus("cancelled")
+                                .toString(),
                             color: Colors.red,
                           ),
 
                           SummaryCard(
                             title: "Completed",
-                            count: "2",
+                            count: provider
+                                .countByStatus("completed")
+                                .toString(),
                             color: Colors.green,
                           ),
                         ],
@@ -150,8 +158,9 @@ class _EnquiriesAdminScreenState extends State<EnquiriesAdminScreen> {
                         final isSelected = provider.selectedFilter == filter;
 
                         return GestureDetector(
-                          onTap: () {
+                          onTap: () async{
                             provider.changeFilter(filter);
+                            await provider.loadEnquiries();
                           },
                           child: Container(
                             padding: const EdgeInsets.symmetric(

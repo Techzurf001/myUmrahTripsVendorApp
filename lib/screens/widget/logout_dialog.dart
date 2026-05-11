@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:vendorapp/config/theme_hepler.dart';
 import 'package:vendorapp/provider/auth_provider.dart';
-import 'package:vendorapp/screens/authscreen.dart';
 
 class LogoutDialog extends StatelessWidget {
   const LogoutDialog({super.key});
@@ -16,20 +15,13 @@ class LogoutDialog extends StatelessWidget {
       elevation: 0,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(20),
-        side: BorderSide(
-          color: colors.border,
-        ),
+        side: BorderSide(color: colors.border),
       ),
 
       title: Row(
         children: [
-          Icon(
-            Icons.logout_rounded,
-            color: colors.error,
-          ),
-
+          Icon(Icons.logout_rounded, color: colors.error),
           const SizedBox(width: 10),
-
           Text(
             "Logout",
             style: TextStyle(
@@ -48,22 +40,14 @@ class LogoutDialog extends StatelessWidget {
         ),
       ),
 
-      actionsPadding: const EdgeInsets.fromLTRB(
-        16,
-        0,
-        16,
-        16,
-      ),
+      actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
 
       actions: [
-        /// CANCEL BUTTON
+        /// CANCEL
         TextButton(
           onPressed: () {
             Navigator.pop(context);
           },
-          style: TextButton.styleFrom(
-            foregroundColor: colors.textSecondary,
-          ),
           child: Text(
             "Cancel",
             style: TextStyle(
@@ -73,18 +57,21 @@ class LogoutDialog extends StatelessWidget {
           ),
         ),
 
-        /// LOGOUT BUTTON
+        /// LOGOUT
         ElevatedButton(
-          onPressed: () {
-            context.read<AuthProvider>().logout();
+          onPressed: () async {
+            final auth = context.read<AuthProvider>();
 
-            Navigator.pushAndRemoveUntil(
-              context,
-              MaterialPageRoute(
-                builder: (_) => const Authscreen(),
-              ),
-              (route) => false,
-            );
+            /// 🔥 Wait for logout to complete
+            await auth.logout();
+
+            if (!context.mounted) return;
+
+            /// Close dialog only
+            Navigator.pop(context);
+
+            /// ❌ DO NOT NAVIGATE
+            /// AuthGate will auto redirect
           },
           style: ElevatedButton.styleFrom(
             backgroundColor: colors.error,
